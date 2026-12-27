@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {createCsvstride} from '../web/csvstride.mjs'
+const lib=await createCsvstride(await readFile(new URL('../web/csvstride.wasm',import.meta.url)))
+assert.deepEqual(lib.parse('\uFEFFa,b\r\n"x,y","a""b"\r\n1,"two\nthree"'),[['a','b'],['x,y','a"b'],['1','two\nthree']])
+assert.deepEqual(lib.parse('α\t😀\t',{delimiter:'\t'}),[['α','😀','']])
+assert.deepEqual(lib.records('id|name\n0001|Tea',{delimiter:'|'}),[{id:'0001',name:'Tea'}])
+assert.throws(()=>lib.records('id,id\n1,2'))
+assert.throws(()=>lib.parse('a,b\nx'))
+assert.throws(()=>lib.parse('"a"b'))
+assert.deepEqual(lib.parse(''),[])
+assert.deepEqual(lib.parse('\n'),[['']])
+for(let i=0;i<200;i++){
+  const row=['café',String(i),'"quoted"','a,b','a\r\nb','',String(i*i)].slice(0,1+i%7)
+  const fixture=row.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')
+  assert.deepEqual(lib.parse(fixture),[row])
+}
+
+console.log('Csvstride checks passed')

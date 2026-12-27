@@ -1,0 +1,16 @@
+namespace csvstride
+
+test "quoted delimiters and empty tail" {
+    let buf = Vec.filled<u8>(80, 0)
+    let n = rows("\"a,b\",", 44, 1, mut buf)
+    assert n == 12 && buf[3] == 97 && buf[4] == 44
+    assert rows("a,b\nc", 44, 1, mut buf) == -3
+    assert rows("a,b\nc", 44, 0, mut buf) > 0
+    assert rows("\"broken", 44, 1, mut buf) == -1
+}
+
+test "size and capacity" {
+    let small = Vec.filled<u8>(1, 55)
+    assert rows("x", 44, 1, mut small) == -2 && small[0] == 55
+    assert rows("", 44, 1, mut small) == -2
+}
