@@ -99,3 +99,7 @@ Call `api.inspect(text)` to compare comma, tab, pipe and semicolon input using t
 ## Stream a delimited export
 
 Pass an iterable of equal-width string arrays to `api.writeStream(rows,{delimiter:';',targetBytes:65536,maxRows:1024})`. Consume the UTF-8 chunks with a stream pipeline. Rows are snapshotted before advancing the producer. Blood handles quoting and CRLF separators across batches. A single record can exceed the target but must fit the 4 MiB writer limit. Pass an AbortSignal as signal to stop between records. Stage the destination if earlier chunks must be discarded after a later error.
+
+## Profile an incoming feed before choosing types
+
+Import profileStream from the workflow entry point and await `profileStream(chunks,{distinctLimit:256})`. The result reports logical rows, missing cells, conservative kinds, exact integer extrema and distinct counts per field. Empty strings are missing. Leading zeros, decimals and unsafe integers keep a string classification. Exact sets stop at the per-column limit or an estimated shared 8 MiB sample budget. When distinct is null, use distinctAtLeast. Samples are never included in the output. The parser accepts at most 1,024 columns for profiling.
