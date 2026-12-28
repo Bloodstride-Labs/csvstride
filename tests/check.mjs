@@ -57,3 +57,24 @@ for(const rows of [[['a'],[]],[['\0']],[[null]],[['\ud800']]])assert.throws(()=>
   assert.equal(lib.inspect('a,b\n1').candidates[0].mismatches[0].record,2)
   assert.throws(()=>lib.autoRecords('a\n1'),/unknown/)
 }
+
+{
+  const rows=[['id','label'],['001','x"y'],['002','α,\r\n😀'],['003','']]
+  const collect=async (source,options)=>{
+    const data=[]
+    for await(const part of lib.writeStream(source,options))data.push(part)
+    return Buffer.concat(data).toString('utf8')
+  }
+  for(const delimiter of [',',';','|','\t'])for(const targetBytes of [1,14,65536])
+    assert.equal(await collect(rows,{targetBytes,delimiter}),lib.write(rows,{delimiter}))
+  async function* reused(){
+    const row=['a']
+    yield row
+    row[0]='b';yield row
+  }
+  assert.equal(await collect(reused()),lib.write([['a'],['b']]))
+  await assert.rejects(collect([['a'],['b','c']]),/record 2/)
+  const ctrl=new AbortController()
+  ctrl.abort()
+  await assert.rejects(collect(rows,{signal:ctrl.signal}),{name:'AbortError'})
+}

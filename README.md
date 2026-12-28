@@ -95,3 +95,7 @@ Use `for await (const batch of importStream(chunks, {id:{}, amount:{type:'intege
 ## Inspect an unfamiliar delimited file
 
 Call `api.inspect(text)` to compare comma, tab, pipe and semicolon input using the Blood CSV parser. Each candidate reports mismatched record widths and duplicate or empty header positions. `api.autoRecords(text)` requires exactly one consistent multi-column candidate with a valid header and at least one data row. Ambiguous, header-only and single-column data require an explicit delimiter. Use complete records up to 4 MiB. This convenience method trades extra parsing passes for diagnostics.
+
+## Stream a delimited export
+
+Pass an iterable of equal-width string arrays to `api.writeStream(rows,{delimiter:';',targetBytes:65536,maxRows:1024})`. Consume the UTF-8 chunks with a stream pipeline. Rows are snapshotted before advancing the producer. Blood handles quoting and CRLF separators across batches. A single record can exceed the target but must fit the 4 MiB writer limit. Pass an AbortSignal as signal to stop between records. Stage the destination if earlier chunks must be discarded after a later error.
