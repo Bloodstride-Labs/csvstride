@@ -7,5 +7,6 @@ int main(void) {
     assert(written==21 && output[0]=='[' && output[20]==']');
     uint8_t fields[] = {'a',0,'b',0};
     assert(csv_write(fields,4,2,44,output,sizeof(output))==7 && output[3]==',');
+    assert(csv_step(input,sizeof(input)-1,44,0,output,64)==1 && output[3]==3);
     return 0;
 }

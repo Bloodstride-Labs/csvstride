@@ -126,3 +126,35 @@ pub fn write_cells(src: [u8], width: u32, delimiter: u8, mut dst: [u8]) -> i32 {
     }
     j.to_i32()
 }
+
+@export("csv_step")
+pub fn step_delimited(src: [u8], delimiter: u8, state: i32, mut actions: [u8]) -> i32 {
+    if state < 0 || state > 4 || actions.len < src.len { return -1 }
+    if delimiter != 44 && delimiter != 9 && delimiter != 59 && delimiter != 124 { return -1 }
+    let mode = state
+    for i in 0..src.len {
+        let b = src[i]
+        if b < 32 && b != 9 && b != 10 && b != 13 { return -1 }
+        actions[i] = 0
+        if mode == 4 && b == 10 {
+            mode = 0
+        } else if mode == 2 {
+            if b == 34 { mode = 3 } else { actions[i] = 1 }
+        } else if b == delimiter {
+            actions[i] = 2
+            mode = 0
+        } else if b == 13 || b == 10 {
+            actions[i] = 3
+            mode = if b == 13 { 4 } else { 0 }
+        } else if b == 34 {
+            if mode == 1 { return -1 }
+            if mode == 3 { actions[i] = 1 }
+            mode = 2
+        } else {
+            if mode == 3 { return -1 }
+            actions[i] = 1
+            mode = 1
+        }
+    }
+    mode
+}

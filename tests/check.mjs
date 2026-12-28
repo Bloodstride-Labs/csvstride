@@ -35,3 +35,13 @@ for(const delimiter of [',',';','|','\t']){
 }
 assert.equal(lib.write([]),'')
 for(const rows of [[['a'],[]],[['\0']],[[null]],[['\ud800']]])assert.throws(()=>lib.write(rows))
+
+{
+  const collect=async (bytes,opts)=>{const out=[];for await(const r of lib.stream(bytes,opts))out.push(r);return out}
+  const text='\uFEFFa,b\r\n"α\n😀","x""y"\r\n"",'
+  const raw=new TextEncoder().encode(text)
+  for(let i=0;i<=raw.length;i++)assert.deepEqual(await collect([raw.slice(0,i),raw.slice(i)]),lib.parse(text))
+  for(const bad of ['a,b\nx','"x','a\u0001'])await assert.rejects(collect([new TextEncoder().encode(bad)]))
+  await assert.rejects(collect([Uint8Array.of(195)]))
+  await assert.rejects(collect([raw],{maxRecordBytes:3}))
+}
