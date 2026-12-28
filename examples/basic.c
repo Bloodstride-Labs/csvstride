@@ -5,5 +5,7 @@ int main(void) {
     uint8_t output[64];
     int32_t written = csv_rows(input,sizeof(input)-1,44,1,output,sizeof(output));
     assert(written==21 && output[0]=='[' && output[20]==']');
+    uint8_t fields[] = {'a',0,'b',0};
+    assert(csv_write(fields,4,2,44,output,sizeof(output))==7 && output[3]==',');
     return 0;
 }

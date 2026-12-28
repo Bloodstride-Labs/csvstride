@@ -14,3 +14,12 @@ test "size and capacity" {
     assert rows("x", 44, 1, mut small) == -2 && small[0] == 55
     assert rows("", 44, 1, mut small) == -2
 }
+
+test "encoder preflights capacity and row shape" {
+    let input: Vec<u8> = [34,0,0]
+    let dst = Vec.filled<u8>(7,55)
+    assert write_cells(input,3,44,mut dst) == -1
+    assert write_cells(input,2,44,mut dst[0..6]) == -2
+    assert dst[0] == 55
+    assert write_cells(input,2,44,mut dst) == 7 && dst[4] == 44
+}

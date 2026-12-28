@@ -27,3 +27,11 @@ for(let i=0;i<200;i++){
 }
 
 console.log('Csvstride checks passed')
+
+for(const delimiter of [',',';','|','\t']){
+  const table=[['','a"b','a,b','é'],['a\r\nb','\t','1|2','']]
+  assert.deepEqual(lib.parse(lib.write(table,{delimiter}),{delimiter}),table)
+  assert.deepEqual(lib.parse(lib.write([['']])),[['']])
+}
+assert.equal(lib.write([]),'')
+for(const rows of [[['a'],[]],[['\0']],[[null]],[['\ud800']]])assert.throws(()=>lib.write(rows))

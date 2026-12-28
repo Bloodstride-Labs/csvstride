@@ -1,0 +1,5 @@
+region,amount,id
+East,12,001
+West,0,002
+East,,003
+West,-3,004
