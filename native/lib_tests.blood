@@ -23,3 +23,10 @@ test "encoder preflights capacity and row shape" {
     assert dst[0] == 55
     assert write_cells(input,2,44,mut dst) == 7 && dst[4] == 44
 }
+
+test "carry quoted state across a chunk boundary" {
+    let a = Vec.filled<u8>(8,0)
+    assert step_delimited("\"a",44,0,mut a)==2
+    assert step_delimited("b\"\r",44,2,mut a)==4 && a[2]==3
+    assert step_delimited("\n",44,4,mut a)==0 && a[0]==0
+}
