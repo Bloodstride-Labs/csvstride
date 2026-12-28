@@ -27,8 +27,8 @@ London,8
 Kyoto,16</textarea>
 <label for="extra">Delimiter</label>
 <input id="extra" value="," maxlength="1024">
-<div class="actions"><button id="run" disabled>Parse rows</button><button id="reset">Reset example</button></div>
-<p id="status" role="status">Loading module…</p><div id="preview" class="scroll"></div></section>
+<div class="actions"><button id="run" disabled>Parse rows</button><button id="copy" type="button" disabled>Copy JSON</button><button id="reset">Reset example</button></div>
+<p id="status" role="status">Loading module…</p><div id="preview" class="scroll" tabindex="0"></div></section>
 <section class="quick" id="guide"><h2>How it works</h2><p>Use parse(text, {delimiter, strict}) for arrays or records(text, {delimiter}) for keyed rows. Quoted fields support double quotes escaped by doubling and embedded line breaks. Strict mode rejects uneven rows by default. Records require unique nonempty headers. Empty input yields no rows. There is no numeric inference. Limits are 4 MiB and 500,000 cells.</p>
 <a href="https://github.com/Bloodstride-Labs/csvstride#readme">See the complete API ↗</a></section>
 <section class="quick" id="install"><h2>Run locally</h2><pre><code>git clone https://github.com/Bloodstride-Labs/csvstride.git
