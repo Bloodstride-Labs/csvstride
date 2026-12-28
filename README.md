@@ -4,6 +4,13 @@ Parse quoted CSV, TSV and pipe-delimited tables without losing embedded newlines
 
 [Live example](https://bloodstride-labs.vercel.app/csvstride) · [C header](csvstride.h) · [Kernel](native/lib.blood) · [Contribute](CONTRIBUTING.md)
 
+
+**[Open the workbench · Clean a table export](https://csvstride.vercel.app/workbench/)**
+
+Choose and reorder fields, filter on a literal value, then export a new delimited table or a JSON records file. Enter unique headers. Leave the column list blank to keep all fields. Delimited exports are quoted, but spreadsheet formulas remain literal input. Use trusted data. Limit 1 MiB.
+
+For a local preview, run `python -m http.server 8000 --bind 127.0.0.1 --directory web` from this checkout and open [the local workbench](http://127.0.0.1:8000/workbench/). Run `node tests/workbench.mjs` to exercise the sample and error cases.
+
 ## Convert delimited files to records and back
 
 Read a CSV export into a JSON array of records or re-encode it with a different delimiter. The new Blood writer quotes every cell, doubles embedded quotes and preserves embedded line breaks.
