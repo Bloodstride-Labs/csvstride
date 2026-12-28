@@ -22,3 +22,17 @@ assert.equal(mapped.accepted[1].data.qty,null)
 assert.equal(mapped.rejected[0].errors.length,2)
 assert.equal(mapped.accepted[2].data.qty,0)
 assert.throws(()=>importRows('a,a\n1,2',{a:{}}))
+
+import {importStream as batches} from '../tools/convert.mjs'
+{
+  const spec={id:{type:'string'},n:{type:'integer'}}
+  const src='id,n\r\n"one\ntwo",2\r\nzero,no\r\nα,0'
+  const chunks=Array.from(new TextEncoder().encode(src),b=>Uint8Array.of(b))
+  const output=[]
+  for await(const batch of batches(chunks,spec,{batchSize:2}))output.push(batch)
+  assert.deepEqual(output.map(x=>x.through),[3,4])
+  assert.equal(output[0].rejected[0].row,3)
+  assert.equal(output[0].rejected[0].raw,undefined)
+  assert.equal(output[1].accepted[0].data.n,0)
+  await assert.rejects(async()=>{for await(const b of batches(chunks,spec,{maxRejects:0}))void b},/budget/)
+}

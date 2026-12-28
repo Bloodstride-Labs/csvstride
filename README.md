@@ -87,3 +87,7 @@ Run `node tools/stream.mjs input.csv > rows.ndjson` from a checkout. The command
 In JavaScript use `for await (const row of api.stream(byteChunks, {delimiter:','}))`. This yields string arrays including the header. The Blood scanner carries quote and line state between reads. The adapter decodes split UTF-8, validates widths and limits individual records to 4 MiB and 500,000 fields. Set maxRecordBytes for a stricter bound. The reader retains the caller's current chunk plus a row and a 64 KiB scan buffer.
 
 On Windows with Node v26.2.0, scanning 32,886 records (6,484,822 bytes, 18 copies of the weekly event rows) with 64 KiB reads reported 56,980 KiB process peak RSS. This includes the runtime and is one observation, not a memory guarantee.
+
+## Validate large files as batches
+
+Use `for await (const batch of importStream(chunks, {id:{}, amount:{type:'integer'}}, {batchSize:500,maxRejects:10}))` from the workflow entry point. Supply byte chunks. Each batch separates accepted data from field errors, with a cumulative reject count and the last logical record number including the header. Rejects omit source cells unless includeRaw is enabled. Missing columns, malformed CSV and excess rejects stop the stream. Prior batches may already have been consumed. Stage writes until the import succeeds when partial commits are unacceptable.
