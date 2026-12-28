@@ -1,0 +1,25 @@
+{
+  "name": "@bloodstride-labs/csvstride",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:Bloodstride-Labs/csvstride",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./node.mjs",
+    "./workflow": "./tools/convert.mjs",
+    "./kernel.wasm": "./web/csvstride.wasm",
+    "./browser": "./web/csvstride.mjs"
+  },
+  "files": [
+    "web/csvstride.wasm",
+    "tools/convert.mjs",
+    "node.mjs",
+    "LICENSE",
+    "README.md",
+    "web/csvstride.mjs"
+  ]
+}
