@@ -91,3 +91,7 @@ On Windows with Node v26.2.0, scanning 32,886 records (6,484,822 bytes, 18 copie
 ## Validate large files as batches
 
 Use `for await (const batch of importStream(chunks, {id:{}, amount:{type:'integer'}}, {batchSize:500,maxRejects:10}))` from the workflow entry point. Supply byte chunks. Each batch separates accepted data from field errors, with a cumulative reject count and the last logical record number including the header. Rejects omit source cells unless includeRaw is enabled. Missing columns, malformed CSV and excess rejects stop the stream. Prior batches may already have been consumed. Stage writes until the import succeeds when partial commits are unacceptable.
+
+## Inspect an unfamiliar delimited file
+
+Call `api.inspect(text)` to compare comma, tab, pipe and semicolon input using the Blood CSV parser. Each candidate reports mismatched record widths and duplicate or empty header positions. `api.autoRecords(text)` requires exactly one consistent multi-column candidate with a valid header and at least one data row. Ambiguous, header-only and single-column data require an explicit delimiter. Use complete records up to 4 MiB. This convenience method trades extra parsing passes for diagnostics.

@@ -45,3 +45,15 @@ for(const rows of [[['a'],[]],[['\0']],[[null]],[['\ud800']]])assert.throws(()=>
   await assert.rejects(collect([Uint8Array.of(195)]))
   await assert.rejects(collect([raw],{maxRecordBytes:3}))
 }
+
+{
+  for(const delimiter of [',',';','|','\t']){
+    const content=['id','name'].join(delimiter)+'\r\n1'+delimiter+'"a,b;|\t"'
+    assert.equal(lib.inspect(content).delimiter,delimiter)
+    assert.deepEqual(lib.autoRecords(content),[{id:'1',name:'a,b;|\t'}])
+  }
+  assert.equal(lib.inspect('a;b,c\n1;2,3').status,'ambiguous')
+  assert.equal(lib.inspect('a,a\n1,2').status,'invalid-header')
+  assert.equal(lib.inspect('a,b\n1').candidates[0].mismatches[0].record,2)
+  assert.throws(()=>lib.autoRecords('a\n1'),/unknown/)
+}
