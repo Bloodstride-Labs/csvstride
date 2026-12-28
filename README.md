@@ -4,6 +4,18 @@ Parse quoted CSV, TSV and pipe-delimited tables without losing embedded newlines
 
 [Live example](https://bloodstride-labs.vercel.app/csvstride) · [C header](csvstride.h) · [Kernel](native/lib.blood) · [Contribute](CONTRIBUTING.md)
 
+## Convert delimited files to records and back
+
+Read a CSV export into a JSON array of records or re-encode it with a different delimiter. The new Blood writer quotes every cell, doubles embedded quotes and preserves embedded line breaks.
+
+~~~sh
+node tools/convert.mjs examples/input.csv comma json
+~~~
+
+Run from the repository root with Node.js 22 or newer. The result goes to standard output. Redirect it to a new file to use it in another tool. The command accepts regular files up to 8 MiB. Use comma, tab, pipe or semicolon for the source and destination, or json for record output. Only record mode requires unique, nonempty headers. The parser and encoder limit inputs to 4 MiB and 500,000 fields. In JavaScript use lib.write(rows, {delimiter}) with rectangular string rows. The native csv_write takes UTF-8 cells terminated by NUL, a column count and delimiter byte. Pass zero output capacity to query size. Short buffers return −2 without writes, invalid input returns −1. Quoting does not neutralize spreadsheet formulas.
+
+Import the named function `run` from `./tools/convert.mjs` for programmatic use. See [the workflow tests](tests/workflow.mjs) for input and output examples.
+
 ## Quickstart
 
 Use Node 22 or newer. The WebAssembly module is included.

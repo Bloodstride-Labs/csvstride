@@ -23,6 +23,7 @@ extern "C" {
 #endif
 
 extern int32_t csv_rows(const uint8_t *src_ptr, size_t src_len, uint8_t delimiter, uint8_t strict, uint8_t *dst_ptr, size_t dst_len);
+extern int32_t csv_write(const uint8_t *src_ptr, size_t src_len, uint32_t width, uint8_t delimiter, uint8_t *dst_ptr, size_t dst_len);
 
 /* Embedding runtime: a foreign thread registers its exit hook (its arena is adopted
    by its first allocation), and every refused call leaves a zero sentinel plus this
