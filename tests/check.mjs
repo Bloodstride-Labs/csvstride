@@ -5,6 +5,16 @@ const lib=await createCsvstride(await readFile(new URL('../web/csvstride.wasm',i
 assert.deepEqual(lib.parse('\uFEFFa,b\r\n"x,y","a""b"\r\n1,"two\nthree"'),[['a','b'],['x,y','a"b'],['1','two\nthree']])
 assert.deepEqual(lib.parse('α\t😀\t',{delimiter:'\t'}),[['α','😀','']])
 assert.deepEqual(lib.records('id|name\n0001|Tea',{delimiter:'|'}),[{id:'0001',name:'Tea'}])
+const keys=['__proto__','constructor','toString']
+const [record]=lib.records(keys.join(',')+'\nfirst,second,third')
+assert.equal(Object.getPrototypeOf(record),Object.prototype)
+const restored=JSON.parse(JSON.stringify(record))
+for(const [i,key] of keys.entries()){
+  assert.ok(Object.hasOwn(record,key))
+  assert.equal(record[key],['first','second','third'][i])
+  assert.equal(restored[key],record[key])
+  assert.throws(()=>lib.records(key+','+key+'\na,b'))
+}
 assert.throws(()=>lib.records('id,id\n1,2'))
 assert.throws(()=>lib.parse('a,b\nx'))
 assert.throws(()=>lib.parse('"a"b'))
