@@ -97,3 +97,49 @@ export async function* importStream(chunks,schema,{delimiter=',',batchSize=500,m
   if(!convert)throw Error('Missing header')
   if(accepted.length||rejected.length)yield {accepted,rejected,through:number,rejects}
 }
+
+// Use bounded exact distinct sets. Never silently report a truncated set as exact.
+export async function profileStream(chunks,{delimiter=',',distinctLimit=256,signal}={}){
+  if(!Number.isSafeInteger(distinctLimit)||distinctLimit<1||distinctLimit>10000)
+    throw RangeError('Invalid distinct value limit')
+  let fields,rows=0,retained=0
+  signal?.throwIfAborted()
+  for await(const record of api.stream(chunks,{delimiter})){
+    signal?.throwIfAborted()
+    if(!fields){
+      if(record.length>1024||new Set(record).size!==record.length||record.some(k=>!k.trim()))
+        throw RangeError('Expected up to 1024 distinct headers')
+      fields=record.map(name=>({name,missing:0,minimum:null,maximum:null,integer:true,
+        boolean:true,values:new Set(),lowerBound:0}))
+      continue
+    }
+    rows++
+    for(const [i,value] of record.entries()){
+      const field=fields[i]
+      if(value===''){field.missing++;continue}
+      if(field.values&&!field.values.has(value)){
+        const bytes=value.length*2+64
+        if(field.values.size===distinctLimit||retained+bytes>8388608){
+          field.lowerBound=field.values.size+1
+          field.values=null
+        }else{field.values.add(value);retained+=bytes}
+      }
+      if(value!=='true'&&value!=='false')field.boolean=false
+      if(field.integer){
+        if(!/^(0|-?[1-9][0-9]*)$/.test(value)||!Number.isSafeInteger(Number(value)))field.integer=false
+        else{
+          const v=Number(value)
+          if(field.minimum===null||field.minimum>v)field.minimum=v
+          if(field.maximum===null||field.maximum<v)field.maximum=v
+        }
+      }
+    }
+  }
+  if(!fields)throw RangeError('Missing CSV header')
+  return {rows,columns:fields.map(f=>{
+    const kind=f.missing===rows?'empty':f.boolean?'boolean':f.integer?'integer':'string'
+    return {name:f.name,missing:f.missing,kind,distinct:f.values?.size??null,
+      distinctAtLeast:f.values?.size??f.lowerBound,
+      minimum:kind==='integer'?f.minimum:null,maximum:kind==='integer'?f.maximum:null}
+  })}
+}

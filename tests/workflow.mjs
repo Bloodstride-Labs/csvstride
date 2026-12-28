@@ -36,3 +36,17 @@ import {importStream as batches} from '../tools/convert.mjs'
   assert.equal(output[1].accepted[0].data.n,0)
   await assert.rejects(async()=>{for await(const b of batches(chunks,spec,{maxRejects:0}))void b},/budget/)
 }
+
+import {profileStream} from '../tools/convert.mjs'
+{
+  const source=new TextEncoder().encode('id,n,flag,empty\n001,0,true,\n002,-2,false,\n003,,true,')
+  const {rows,columns}=await profileStream([source],{distinctLimit:2})
+  assert.equal(rows,3)
+  assert.deepEqual(columns.map(c=>c.kind),['string','integer','boolean','empty'])
+  assert.deepEqual(columns.map(c=>c.distinct),[null,2,2,0])
+  assert.equal(columns[0].distinctAtLeast,3)
+  assert.equal(columns[1].minimum,-2)
+  assert.equal(columns[1].maximum,0)
+  assert.equal(columns[1].missing,1)
+  await assert.rejects(profileStream([]))
+}
