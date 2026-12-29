@@ -50,6 +50,19 @@ import {profileStream} from '../tools/convert.mjs'
   assert.equal(columns[1].missing,1)
   await assert.rejects(profileStream([]))
 }
+{
+  // Issue #35: cardinality limits on a streaming profile.
+  // Four records: three distinct nonempty ids (A, B, C) and one missing id.
+  const source=new TextEncoder().encode('id\nA\nB\nC\n\n')
+  const limited=await profileStream([source],{distinctLimit:2})
+  assert.equal(limited.rows,4)
+  assert.equal(limited.columns[0].missing,1)
+  assert.equal(limited.columns[0].distinct,null)
+  assert.equal(limited.columns[0].distinctAtLeast,3)
+  const exact=await profileStream([source],{distinctLimit:3})
+  assert.equal(exact.columns[0].distinct,3)
+  assert.equal(exact.columns[0].distinctAtLeast,3)
+}
 
 // Keep the README example executable from a fresh checkout.
 await import('../examples/first-run.mjs')
