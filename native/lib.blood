@@ -158,3 +158,36 @@ pub fn step_delimited(src: [u8], delimiter: u8, state: i32, mut actions: [u8]) -
     }
     mode
 }
+
+// Convert a strict decimal token to exact signed units representable by JS.
+@export("csv_scaled")
+pub fn scaled(src: [u8], scale: u32, mut out: [i64]) -> i32 {
+    if src.len == 0 || src.len > 32 || scale > 12 || out.len == 0 { return -1 }
+    let neg = src[0] == 45
+    let first: u64 = if neg { 1 } else { 0 }
+    if first == src.len || src[first] == 46 { return -1 }
+    if src[first] == 48 && first+1 < src.len && src[first+1] != 46 { return -1 }
+    let dot = false
+    let places: u32 = 0
+    let units: i64 = 0
+    for i in first..src.len {
+        let c = src[i]
+        if c == 46 {
+            if dot || i+1 == src.len { return -1 }
+            dot = true
+        } else {
+            if c < 48 || c > 57 { return -1 }
+            if dot { places += 1 }
+            if places > scale { return -1 }
+            units = units*10 + (c-48).to_i64()
+            if units > 9007199254740991 { return -2 }
+        }
+    }
+    while places < scale {
+        units *= 10
+        if units > 9007199254740991 { return -2 }
+        places += 1
+    }
+    out[0] = if neg { -units } else { units }
+    1
+}

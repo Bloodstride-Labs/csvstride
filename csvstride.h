@@ -23,6 +23,7 @@ extern "C" {
 #endif
 
 extern int32_t csv_rows(const uint8_t *src_ptr, size_t src_len, uint8_t delimiter, uint8_t strict, uint8_t *dst_ptr, size_t dst_len);
+extern int32_t csv_scaled(const uint8_t *src_ptr, size_t src_len, uint32_t scale, int64_t *out_ptr, size_t out_len);
 extern int32_t csv_step(const uint8_t *src_ptr, size_t src_len, uint8_t delimiter, int32_t state, uint8_t *actions_ptr, size_t actions_len);
 extern int32_t csv_write(const uint8_t *src_ptr, size_t src_len, uint32_t width, uint8_t delimiter, uint8_t *dst_ptr, size_t dst_len);
 

@@ -53,3 +53,19 @@ import {profileStream} from '../tools/convert.mjs'
 
 // Keep the README example executable from a fresh checkout.
 await import('../examples/first-run.mjs')
+
+{
+  const schema={cents:{source:'price',type:'decimal',scale:2,nullable:true}}
+  const text='price,ref\n-0.1,x\n12.30,y\n,z\n1.001,x\n90071992547409.91,a\n90071992547409.92,b'
+  const {accepted,rejected}=importRows(text,schema)
+  assert.deepEqual(accepted.map(x=>x.data.cents),[-10,1230,null,Number.MAX_SAFE_INTEGER])
+  assert.deepEqual(rejected.map(x=>x.row),[5,7])
+  const bytes=new TextEncoder().encode(text),rows=[]
+  for await(const batch of batches([bytes.slice(0,12),bytes.slice(12)],schema,{batchSize:2}))
+    rows.push(...batch.accepted)
+  assert.deepEqual(rows,accepted)
+  assert.throws(()=>importRows(text,{price:{type:'decimal'}}))
+  for(const bad of ['.5','1.','01','+1','1e3','-',' 2','0.123','１']){
+    assert.equal(importRows('price\n'+bad,schema).rejected.length,1)
+  }
+}
