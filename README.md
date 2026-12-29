@@ -4,6 +4,9 @@ Parse quoted CSV, TSV and pipe-delimited tables without losing embedded newlines
 
 [Live example](https://bloodstride-labs.vercel.app/csvstride) · [C header](csvstride.h) · [Kernel](native/lib.blood) · [Contribute](CONTRIBUTING.md)
 
+**Try it offline** · [Read a quoted shipping manifest](examples/first-run.mjs) · [Find an open starter task](https://github.com/Bloodstride-Labs/csvstride/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+-linked%3Apr+label%3A%22good+first+issue%22)
+
+Keep leading zeros in shipment IDs and embedded commas in city names. From this checkout with Node.js 22+, run `node examples/first-run.mjs`. Expect `0007 to Paris, TX`.
 
 **[Open the workbench · Clean a table export](https://csvstride.vercel.app/workbench/)**
 

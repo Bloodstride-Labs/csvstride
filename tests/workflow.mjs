@@ -50,3 +50,6 @@ import {profileStream} from '../tools/convert.mjs'
   assert.equal(columns[1].missing,1)
   await assert.rejects(profileStream([]))
 }
+
+// Keep the README example executable from a fresh checkout.
+await import('../examples/first-run.mjs')
