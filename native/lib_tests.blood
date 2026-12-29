@@ -30,3 +30,11 @@ test "carry quoted state across a chunk boundary" {
     assert step_delimited("b\"\r",44,2,mut a)==4 && a[2]==3
     assert step_delimited("\n",44,4,mut a)==0 && a[0]==0
 }
+
+test "exact decimal units reject excess precision" {
+    let out = Vec.filled<i64>(1,99)
+    assert scaled([49,46,50,51],1,mut out) == -1 && out[0] == 99
+    assert scaled([45,48,46,49],2,mut out) == 1 && out[0] == -10
+    assert scaled([49],12,mut out) == 1 && out[0] == 1000000000000
+    assert scaled([48,49],0,mut out) == -1
+}

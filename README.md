@@ -98,3 +98,9 @@ Pass an iterable of equal-width string arrays to `api.writeStream(rows,{delimite
 ## Profile an incoming feed before choosing types
 
 Import profileStream from the workflow entry point and await `profileStream(chunks,{distinctLimit:256})`. The result reports logical rows, missing cells, conservative kinds, exact integer extrema and distinct counts per field. Empty strings are missing. Leading zeros, decimals and unsafe integers keep a string classification. Exact sets stop at the per-column limit or an estimated shared 8 MiB sample budget. When distinct is null, use distinctAtLeast. Samples are never included in the output. The parser accepts at most 1,024 columns for profiling.
+
+## Import decimal values without floating-point rounding
+
+Pass <code>{cents:{source:'price',type:'decimal',scale:2,nullable:true}}</code> to importRows or importStream. A value of -0.1 yields -10 and 12.30 yields 1230. Empty nullable fields produce null. The same conversion is available as <code>api.scaled('12.30',2)</code>.
+
+Choose a scale from 0 through 12. The Blood parser requires integer digits, an optional leading minus and at most that many fractional digits. Leading zeros on multi-digit integers, exponents, whitespace and excess precision are rejected. It never rounds. The scaled result must be a safe JavaScript integer. In C, csv_scaled takes up to 32 ASCII bytes and writes one disjoint int64 slot on success (1). Invalid input (−1) or overflow (−2) leaves it unchanged.

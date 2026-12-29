@@ -50,13 +50,16 @@ function mapper(header,schema){
   const plan=fields.map(([name,spec])=>{
     const {source=name,type='string',nullable=false}=spec
     const index=header.indexOf(source)
-    if(!name||index<0||!['string','integer','boolean'].includes(type)||typeof nullable!=='boolean')
+    if(!name||index<0||!['string','integer','boolean','decimal'].includes(type)||typeof nullable!=='boolean')
       throw TypeError('Invalid mapping for '+name)
-    return {name,source,index,type,nullable}
+    const {scale}=spec
+    if(type==='decimal'&&(!Number.isInteger(scale)||scale<0||scale>12))
+      throw TypeError('Expected decimal scale from 0 to 12 for '+name)
+    return {name,source,index,type,nullable,scale}
   })
   return (row,number)=>{
     const errors=[],cells=[]
-    for(const {name,source,index,type,nullable} of plan){
+    for(const {name,source,index,type,nullable,scale} of plan){
       const raw=row[index]
       let value=raw
       if(raw===''){
@@ -65,6 +68,12 @@ function mapper(header,schema){
       }else if(type==='integer'){
         if(!/^-?(0|[1-9][0-9]*)$/.test(raw)||!Number.isSafeInteger(+raw))errors.push({source,reason:type})
         else value=Number(raw)
+      }else if(type==='decimal'){
+        try{value=api.scaled(raw,scale)}
+        catch(error){
+          if(!(error instanceof RangeError)||error.message.startsWith('Cannot allocate'))throw error
+          errors.push({source,reason:type})
+        }
       }else if(type==='boolean'){
         if(!['true','false'].includes(raw))errors.push({source,reason:type})
         else value=raw==='true'
