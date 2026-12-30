@@ -62,6 +62,21 @@ import {profileStream} from '../tools/convert.mjs'
   const exact=await profileStream([source],{distinctLimit:3})
   assert.equal(exact.columns[0].distinct,3)
   assert.equal(exact.columns[0].distinctAtLeast,3)
+
+  // Crossing the limit for one column must not stop profiling its
+  // neighbours. Duplicates and empty values do not consume a slot.
+  const bytes=new TextEncoder().encode('id,zone\r\nA,北\r\nB,南\r\nA,北\r\n,南\r\n')
+  async function* chunks(overflow){
+    for(const byte of bytes)yield Uint8Array.of(byte)
+    if(overflow)yield new TextEncoder().encode('C,北\r\nD,南\r\n')
+  }
+  const boundary=await profileStream(chunks(false),{distinctLimit:2})
+  assert.deepEqual(boundary.columns.map(c=>[c.distinct,c.distinctAtLeast,c.missing]),
+    [[2,2,1],[2,2,0]])
+  const exceeded=await profileStream(chunks(true),{distinctLimit:2})
+  assert.equal(exceeded.rows,6)
+  assert.deepEqual(exceeded.columns.map(c=>[c.distinct,c.distinctAtLeast,c.missing]),
+    [[null,3,1],[2,2,0]])
 }
 
 // Keep the README example executable from a fresh checkout.
