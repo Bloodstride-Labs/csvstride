@@ -99,6 +99,34 @@ Pass an iterable of equal-width string arrays to `api.writeStream(rows,{delimite
 
 Import profileStream from the workflow entry point and await `profileStream(chunks,{distinctLimit:256})`. The result reports logical rows, missing cells, conservative kinds, exact integer extrema and distinct counts per field. Empty strings are missing. Leading zeros, decimals and unsafe integers keep a string classification. Exact sets stop at the per-column limit or an estimated shared 8 MiB sample budget. When distinct is null, use distinctAtLeast. Samples are never included in the output. The parser accepts at most 1,024 columns for profiling.
 
+The distinct set is bounded per column. With this four-record feed (one missing id, three distinct nonempty ids):
+
+```
+id
+A
+B
+C
+
+```
+
+`distinctLimit 2` reports `distinct` null and `distinctAtLeast` 3 because the set filled at two ids before the third arrived, while `distinctLimit 3` reports `distinct` 3 and `distinctAtLeast` 3. Run it without a compiler using the prebuilt WebAssembly module:
+
+~~~sh
+node --input-type=module -e "
+import {profileStream} from './tools/convert.mjs'
+const enc=new TextEncoder()
+const chunks=[enc.encode('id\nA\nB\nC\n\n')]
+;(async()=>{
+  for(const limit of [2,3]){
+    const {columns}=await profileStream(chunks,{distinctLimit:limit})
+    console.log('distinctLimit',limit,'distinct',columns[0].distinct,'distinctAtLeast',columns[0].distinctAtLeast,'missing',columns[0].missing)
+  }
+})()
+"
+~~~
+
+When `distinct` is null, use `distinctAtLeast` as the conservative lower bound before choosing a key type.
+
 ## Import decimal values without floating-point rounding
 
 Pass <code>{cents:{source:'price',type:'decimal',scale:2,nullable:true}}</code> to importRows or importStream. A value of -0.1 yields -10 and 12.30 yields 1230. Empty nullable fields produce null. The same conversion is available as <code>api.scaled('12.30',2)</code>.
